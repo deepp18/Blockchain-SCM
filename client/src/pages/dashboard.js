@@ -293,35 +293,67 @@ function Dashboard() {
       <p style={{ margin: "0 0 24px 0", color: "#94a3b8", fontSize: "14px" }}>Track supply chain metrics and performance</p>
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))", gap: "20px", marginBottom: "40px" }}>
-        <MetricCard title="Total Transactions" value={totalTransactions} icon="" growth="Live" />
-
-        <MetricCard title="In Progress" value={inProgressCount} icon="" growth="Live" />
-
-        <MetricCard title="Delivered Products" value={deliveredCount} icon="" growth="Live" />
-
-        <MetricCard title="Success Rate" value={`${successRate}%`} icon="" growth="Live" isText={true} />
+        <MetricCard title="Total Transactions" value={totalTransactions} icon="💳" growth="Live" />
+        <MetricCard title="In Progress" value={inProgressCount} icon="⏳" growth="Live" />
+        <MetricCard title="Delivered Products" value={deliveredCount} icon="📦" growth="Live" />
+        <MetricCard title="Success Rate" value={`${successRate}%`} icon="✅" growth="Live" isText={true} />
       </div>
-
       <div style={{
         background: "#1e293b",
         borderRadius: "12px",
         border: "1px solid #334155",
         padding: "24px"
       }}>
-        <h3 style={{ margin: "0 0 20px 0", color: "white", fontSize: "20px", fontWeight: "700" }}>Monthly Performance</h3>
-        <div style={{ height: "300px", background: "#0f172a", borderRadius: "8px", display: "flex", alignItems: "center", justifyContent: "center", color: "#94a3b8" }}>
-          <div style={{ height: "300px" }}>
+        <h3
+          style={{
+            margin: "0 0 20px 0",
+            color: "white",
+            fontSize: "20px",
+            fontWeight: "700"
+          }}
+        >
+          Monthly Performance
+        </h3>
+
+        <div
+          style={{
+            height: "300px",
+            background: "#0f172a",
+            borderRadius: "8px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            color: "#94a3b8"
+          }}
+        >
+          <div style={{ height: "300px", width: "100%" }}>
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={chartData}>
+              <BarChart
+                data={[
+                  {
+                    name: "Pending",
+                    value: products.filter(p => parseInt(p.stage) === 0).length
+                  },
+                  {
+                    name: "In Progress",
+                    value: products.filter(
+                      p => parseInt(p.stage) > 0 && parseInt(p.stage) < 6
+                    ).length
+                  },
+                  {
+                    name: "Delivered",
+                    value: products.filter(p => parseInt(p.stage) === 6).length
+                  }
+                ]}
+              >
                 <XAxis dataKey="name" stroke="#94a3b8" />
                 <YAxis stroke="#94a3b8" />
                 <Tooltip />
-                <Bar dataKey="value" />
+                <Bar dataKey="value" fill="#0d9488" />
               </BarChart>
             </ResponsiveContainer>
           </div>
-        </div>
-      </div>
+        </div>  </div>
     </div>
   );
 
@@ -332,9 +364,9 @@ function Dashboard() {
       .filter(item => {
         if (!searchQuery) return true;
         const q = searchQuery.toLowerCase();
-        return (item.name && item.name.toLowerCase().includes(q)) || 
-               (item.description && item.description.toLowerCase().includes(q)) || 
-               (item.id && item.id.toString().includes(q));
+        return (item.name && item.name.toLowerCase().includes(q)) ||
+          (item.description && item.description.toLowerCase().includes(q)) ||
+          (item.id && item.id.toString().includes(q));
       })
       .sort((a, b) => parseInt(b.id) - parseInt(a.id));
 
@@ -674,11 +706,13 @@ function Dashboard() {
 
         {/* METRIC CARDS */}
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))", gap: "20px", marginBottom: "40px" }}>
-          <MetricCard title="Total Products" value={products.length} icon="" growth="+12% vs last month" />
-          <MetricCard title="In Transit" value={inProgressCount} icon="" growth="-8% vs last month" />
-          <MetricCard title="Delivered" value={deliveredCount} icon="" growth="+24% vs last month" />
-          <MetricCard title="Your Role" value={getRoleName()} icon="" growth="Active" isText={true} />
-        </div>
+          <MetricCard title="Total Products" value={products.length} icon="📦" />
+
+          <MetricCard title="In Transit" value={inProgressCount} icon="🚚" />
+
+          <MetricCard title="Delivered" value={deliveredCount} icon="✅" />
+
+          <MetricCard title="Your Role" value={getRoleName()} icon="👤" growth="Active" isText={true} />      </div>
 
         {/* CUSTOMER PRODUCT SELECTION */}
         {role === "5" && (
@@ -1010,7 +1044,7 @@ function Dashboard() {
         </h3>
         {!isText && (
           <p style={{ margin: "0", color: "#10b981", fontSize: "12px", fontWeight: "600" }}>
-            {growth} vs last month
+            {growth}
           </p>
         )}
       </div>
@@ -1020,15 +1054,14 @@ function Dashboard() {
   // STAGE TIMELINE
   const renderTimeline = (stage) => {
     const stages = [
-      { name: "Requested", icon: "" },
-      { name: "Approved", icon: "" },
-      { name: "Raw Material", icon: "" },
-      { name: "Manufactured", icon: "" },
-      { name: "Distributed", icon: "" },
-      { name: "Retail", icon: "" },
-      { name: "Sold", icon: "" }
+      { name: "Requested", icon: "📝" },
+      { name: "Approved", icon: "✅" },
+      { name: "Raw Material", icon: "📦" },
+      { name: "Manufactured", icon: "🏭" },
+      { name: "Distributed", icon: "🚚" },
+      { name: "Retail", icon: "🏪" },
+      { name: "Sold", icon: "🎉" }
     ];
-
     return (
       <div style={{ marginTop: "24px", position: "relative" }}>
         <div style={{ display: "flex", alignItems: "center", gap: "0" }}>
@@ -1111,7 +1144,7 @@ function Dashboard() {
           <div style={{ display: "flex", alignItems: "center", gap: "12px", flex: 1 }}>
             <input
 
-              placeholder="Search products..."
+              placeholder="Search products"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               style={{
